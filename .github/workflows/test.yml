@@ -34,10 +34,10 @@ jobs:
           foreach ($n in 1, 2) {
             $said = (& "$env:TEMP\install.ps1") -join "; "
             $said
-            if ($said -ne "images: ready; video: ready; music: name taken, left alone") { exit 1 }
+            if ($said -ne "images: ready; video: ready; film: ready; music: name taken, left alone") { exit 1 }
           }
           Get-ChildItem -Recurse -Name "$HOME\.claude\skills"
-          if (-not (Test-Path "$HOME\.claude\skills\images\references\web.md") -or (Test-Path "$HOME\.claude\skills\images\images")) { exit 1 }
+          if (-not (Test-Path "$HOME\.claude\skills\images\references\web.md") -or -not (Test-Path "$HOME\.claude\skills\film\references\prompts.md") -or (Test-Path "$HOME\.claude\skills\images\images")) { exit 1 }
       - name: ffmpeg
         timeout-minutes: 8
         run: |
