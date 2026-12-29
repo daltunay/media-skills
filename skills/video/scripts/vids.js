@@ -36,6 +36,11 @@
       (await need("generation settings button", () => find("[class*=GenerationSettingsButton]")[0])).click();
     await need(`settings panel that is ${open ? "open" : "closed"}`, () => !!slider() === open);
   };
+  const unfold = async () => { // the prompt box folds away after each clip
+    if (find("[class*=GenerationSettingsButton]")[0]) return;
+    find("[class*=ToggleExpansionButton]", side())[0]?.click();
+    await wait(1000);
+  };
   // Everything made in this visit that can be saved. Sound has no player on the page, only its request.
   const media = () => {
     const seen = new Map();
@@ -70,19 +75,26 @@
         const gallery = find("[class*=InspirationGalleryButton]", side())[0];
         if (gallery?.getAttribute("aria-pressed") === "true") gallery.click();
         await wait(700);
-        if (!find("[class*=GenerationSettingsButton]")[0]) find("[class*=ToggleExpansionButton]", side())[0]?.click();
-        await wait(1000);
+        await unfold();
       }
       return text(side()).slice(0, 500);
     },
     // Clip panel. tab: create | edit | animate | extend. Returns the seconds of allowance it will use and what is left.
+    // With a tab it also takes out the pictures of the clip before.
     async set({ tab, aspect, seconds, count }) {
+      await unfold();
       if (tab) {
         (await need("clip tabs", () => find("[role=tab][class*=collapsiblePromptBox]")[TABS.indexOf(tab)])).click();
         await wait(1000);
         // Changing tab with something in the box asks first, and empties the box.
         find("[role=dialog] [data-mdc-dialog-action=ok]")[0]?.click();
         await wait(600);
+        for (let i = 0; i < 7; i++) {
+          const old = find("button", side()).find((e) => /^(supprimer l.(image|ingrédient)|(remove|delete) (the )?(image|ingredient))/i.test(e.getAttribute("aria-label") || ""));
+          if (!old) break;
+          old.click();
+          await wait(500);
+        }
       }
       await settings(true);
       const panel = slider().closest("[role=dialog]");

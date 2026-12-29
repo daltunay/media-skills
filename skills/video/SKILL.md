@@ -7,11 +7,11 @@ description: Make AI video clips, talking avatars and voice-overs on the user's 
 
 | Need | Use | Cost |
 | --- | --- | --- |
-| A clip from words, from a first or last picture, or with reference pictures | **Flow** | Credits: 1,000 a month, plus 50 extra each day. Omni: 1 a second at 360p, 3 at 720p, double past 10 s |
+| A clip from words, from a last picture, with reference pictures, or a cheap 360p try | **Flow** | Credits: 1,000 a month, plus 50 extra each day. Omni: 1 a second at 360p, 3 at 720p, double past 10 s |
 | A person talking to camera | **Vids**, avatar | 25 a month |
 | A voice reading a text | **Vids**, voice | in the plan |
 | Music | the `music` skill; **Vids**, music, only when that is down | in the plan |
-| Making a finished clip longer without a cut; or any clip when Flow credits are gone | **Vids**, clip, 720p | 500 seconds a month |
+| A clip from its exact first picture (every shot of a film), or a finished clip made longer without a cut | **Vids**, clip, 720p, 3 to 15 s, about 40 s each with setup and saving | 500 seconds a month |
 | A still picture, also as a first frame | the `images` skill | |
 | Many pictures with this project's characters | **Flow**, Nano Banana 3, 2K | 0 credits |
 
@@ -20,7 +20,8 @@ What the user names wins, also when the table says otherwise. Several shots that
 
 (Limits are Google's published ones for AI Pro; the page shows what is left.)
 
-**A film of many clips:** the 50 a day are no ceiling, the 1,000 can all go in one day. Flow and Vids count apart, so add
+**A film of many clips:** Vids first, then Flow for what is left over: given the same first picture they look equally good. Flow
+runs several at once, Vids one by one. The 50 a day are no ceiling, the 1,000 can all go in one day. Flow and Vids count apart, so add
 them up: 500 Vids seconds plus about 330 Flow seconds at 720p a month. Nothing carries over: Vids starts again on the
 1st, Flow on the date `flow.credits()` gives. Read both, then spend first what resets first.
 
@@ -94,6 +95,11 @@ await p.save(await p.run(`return await vids.save(0, "voice.wav")`)) // number fr
 - A scene holds one voice-over: a second one asks to replace it ("Remplacer"). Save the first before that.
 - **From a picture:** `vids.set({ tab: "animate" })`, `vids.field()`, `p.upload("agent upload", path)`, a few seconds'
   wait, then `prompt` and `start`.
+  For several clips in a row do these lines again for each: `set` with a tab takes the old picture out. Wait until `.media` has
+  one more. Nothing new and no progress: read the panel. A refusal ("semble enfreindre nos conditions") costs nothing. Harmless
+  scenes get it too, above all close-ups of a child: say it more plainly once, then take another shot.
+- **Many in a row** (41 worked, about 12 minutes for 20): save each before the next. The side panel may close itself: when
+  `.panel` is empty, `vids.open("clip")`. A tab takes 64 MB of uploads, about 22 pictures, then stops: open a new tab.
 - **Longer:** `vids.extend()` takes the newest clip made in this visit; `prompt` what happens next, `set({ seconds: 3 })`
   without a tab, `start`. The new file holds both parts; only the added seconds count.
 

@@ -10,7 +10,7 @@ usage: cut.py CUT.json          paths in it are relative to that file
 }
 A shot's own noises start before its picture and end after it (0.4 s, when the clip has them), so no sound stops on a
 cut. "bed" is sound that runs under all shots and loops; "start", "end" and gains (dB) are optional. "at" may be
-negative: the music then starts inside the file.
+negative: the music then starts inside the file. Several pieces: a list; "end" fades one out over its last 2 s.
 """
 import json, pathlib, re, subprocess, sys
 
@@ -33,7 +33,7 @@ def main(plan_file):
     plan = json.loads(pathlib.Path(plan_file).read_text())
     wide, high = plan.get("size", [1280, 720])
     out = here / plan["out"]
-    inputs, graph, sounds, starts, now = [], [], [], [], 0.0
+    inputs, pictures, graph, sounds, starts, now = [], [], [], [], [], 0.0
 
     def add(path, *before):
         path = here / pathlib.Path(path).expanduser()
@@ -49,7 +49,7 @@ def main(plan_file):
         first, last = round(first * RATE) / RATE, round(last * RATE) / RATE  # whole frames, or picture and sound drift apart
         if last <= first:
             sys.exit(f"shot {n + 1}: nothing between {first} and {last}")
-        graph.append(f"[{i}:v]trim={first}:{last},setpts=PTS-STARTPTS,fps={RATE},scale={wide}:{high}:flags=lanczos,setsar=1,format=yuv420p[v{n}]")
+        pictures.append(f"[{i}:v]trim={first}:{last},setpts=PTS-STARTPTS,fps={RATE},scale={wide}:{high}:flags=lanczos,setsar=1,format=yuv420p[v{n}]")
         early, late = min(LAP, first, now), min(LAP, whole - last)
         size = last - first + early + late
         graph.append(f"[{i}:a]atrim={first - early}:{last + late},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,highpass=f=90,"
@@ -66,22 +66,28 @@ def main(plan_file):
         graph.append(f"[{i}:a]atrim=0:{end - start},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,volume={bed.get('gain', -30)}dB,"
                      f"afade=t=in:d=1.5,afade=t=out:st={max(end - start - 1.5, 0)}:d=1.5,adelay={round(start * 1000)}:all=1[b{n}]")
         sounds.append(f"[b{n}]")
-    if music := plan.get("music"):
+    pieces = plan.get("music", [])
+    for n, music in enumerate(pieces if isinstance(pieces, list) else [pieces]):
         i, _ = add(music["file"])
         at = music.get("at", 0)
+        if "end" in music:  # its last 2 s fade out
+            last = music["end"] - max(at, 0)
+            fade_away = f"atrim=0:{last},afade=t=out:st={max(last - 2, 0)}:d=2,"
+        else:
+            fade_away = ""
         steps = "".join(f",volume='pow(10,{db}/20*min(1,min(max(0,t-{a}),max(0,{b}-t))/0.8))':eval=frame" for a, b, db in music.get("dips", []))
-        graph.append(f"[{i}:a]atrim=start={max(-at, 0)},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,volume={music.get('gain', 0)}dB,"
-                     f"adelay={round(max(at, 0) * 1000)}:all=1{steps}[m]")
-        sounds.append("[m]")
+        graph.append(f"[{i}:a]atrim=start={max(-at, 0)},asetpts=PTS-STARTPTS,{fade_away}aresample=48000,aformat=channel_layouts=stereo,volume={music.get('gain', 0)}dB,"
+                     f"adelay={round(max(at, 0) * 1000)}:all=1{steps}[m{n}]")
+        sounds.append(f"[m{n}]")
 
-    graph.append("".join(f"[v{n}]" for n in range(len(starts))) + f"concat=n={len(starts)}:v=1:a=0" + (f",fade=t=out:st={total - fade}:d={fade}" if fade else "") + "[v]")
+    pictures.append("".join(f"[v{n}]" for n in range(len(starts))) + f"concat=n={len(starts)}:v=1:a=0" + (f",fade=t=out:st={total - fade}:d={fade}" if fade else "") + "[v]")
     graph.append("".join(sounds) + f"amix=inputs={len(sounds)}:normalize=0:duration=longest,atrim=0:{total}"
                  + (f",afade=t=out:st={total - fade}:d={fade}" if fade else "") + "[mix]")
     # One fixed gain for the whole scene: loudnorm in a single pass would lift the quiet moments up to the loud ones.
-    heard = run("ffmpeg", *inputs, "-filter_complex", ";".join([*graph, "[v]nullsink", "[mix]ebur128[a]"]), "-map", "[a]", "-f", "null", "-").stderr.decode()
+    heard = run("ffmpeg", *inputs, "-filter_complex", ";".join([*graph, "[mix]ebur128[a]"]), "-map", "[a]", "-f", "null", "-").stderr.decode()
     gain = -16 - float(re.findall(r"I:\s+(-?[\d.]+) LUFS", heard)[-1])
     graph.append(f"[mix]volume={gain}dB,alimiter=limit=0.84:level=0[a]")
-    run("ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(graph), "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "16",
+    run("ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join([*pictures, *graph]), "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "16",
         "-preset", "medium", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", out)
 
     def colour(at):
