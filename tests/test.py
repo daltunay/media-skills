@@ -103,6 +103,12 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
         (home / "cut.json").write_text(json.dumps(plan))
         told = go(CUT, "cut.json")
         assert "scene.mp4  5.0 s" in told and "cut to shot 2 at 2.00 s" in told and "colour jumps" in told, told
+        assert (home / "scene-cuts.jpg").is_file()
+        with Image.open(home / "a.png") as made: made.convert("RGB").resize((320, 180)).save(home / "still.png")
+        plan["shots"] = [{"file": "still.png", "to": 1.5}, {"file": "one.mp4", "to": 1}, {"file": "still.png", "to": 1}]  # a rough cut
+        plan["music"] = [{"file": "song.wav", "end": 2}, {"file": "song.wav", "at": 1.5}]
+        (home / "rough.json").write_text(json.dumps(plan | {"out": "rough.mp4"}))
+        assert "rough.mp4  3.5 s" in go(CUT, "rough.json")
         print("joining shots: fine")
 
     for tool in tools.iterdir():

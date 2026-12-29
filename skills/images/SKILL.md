@@ -49,6 +49,9 @@ and when it resets. Run it before a batch of five or more, and at the end always
 - Look at it before showing or using it. The size is not exact: crop or resize after.
 - Transparency: ask for it, then check that the script says `fully opaque: False`, and look at the edges. If it
   fails, ask for one flat background colour and remove that.
-- To edit, pass the picture as a reference; say what changes and what must stay.
+- To edit, pass the picture as the only reference: "Change one thing in this picture: … Keep everything else exactly as it is:
+  framing, pose, face, light, line and colours." One change at a time. `gpt` does this well too, in a drawn film even better.
+- Several pictures that must match: say what each reference is for, in order ("1 the fox, 2 the meadow"), and repeat the same
+  paragraph about line, colours and light word for word. More: `$HOME/.media-skills/skills/film/references/prompts.md`.
 
 OpenCode's own `generate_image` lists only paid services: do not use it.

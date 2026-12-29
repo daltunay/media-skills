@@ -35,8 +35,27 @@ You can combine them: a picture of a character, then clips that start from it, t
 Limits are for the Google AI Pro plan in December 2026: 1,000 Flow credits a month plus 50 extra each day, and 10,000 Flow
 Music credits a month. Flow and Vids count apart, so a long film can use both. Other plans differ. The agent asks before a big job.
 
+**From a picture to a film:** the best clips start from a finished picture. Make the picture, change it until you like it, then
+say "make this move: she looks up and smiles".
+
 **You always get** the result in the chat, a link to the file on your computer, and a link to its page on the site if it
 has one.
+
+## Make a short film
+
+Say what it is about, who it is for and what they should feel. You need no script:
+
+> Make a 40 second film for my daughter about a fox who finds a red kite and is afraid to let it fly. Drawn, warm, no speech.
+
+The agent then works in this order, and you decide at four points:
+
+1. **The story,** as a short list of scenes. Add what must be in it: small true details make the film.
+2. **The faces and the look.** Say now what is not right: here it is one picture, later it is every shot.
+3. **All shots as pictures, side by side.** Look for clothes, things in hands, and what does not belong.
+4. **The film.** Your ears matter: the agent cannot hear. Say the minute and what bothers you: "at 0:26 the bag is on the wrong side".
+
+Start with 30 to 60 seconds. For size: a film of 3 minutes with 54 shots used about 250 of the 500 monthly Vids seconds, 2 songs
+and some 70 pictures, which can be most of a week's ChatGPT limit.
 
 ## Good to know
 

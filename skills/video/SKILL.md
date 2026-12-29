@@ -7,7 +7,7 @@ description: Make AI video clips, talking avatars and voice-overs on the user's 
 
 | Need | Use | Cost |
 | --- | --- | --- |
-| A clip from words, from a last picture, with reference pictures, or a cheap 360p try | **Flow** | Credits: 1,000 a month, plus 50 extra each day. Omni: 1 a second at 360p, 3 at 720p, double past 10 s |
+| A clip from words, with a last picture, with several reference pictures, or a cheap 360p try | **Flow** | Credits: 1,000 a month, plus 50 extra each day. Omni: 1 a second at 360p, 3 at 720p, double past 10 s |
 | A person talking to camera | **Vids**, avatar | 25 a month |
 | A voice reading a text | **Vids**, voice | in the plan |
 | Music | the `music` skill; **Vids**, music, only when that is down | in the plan |
@@ -28,11 +28,14 @@ them up: 500 Vids seconds plus about 330 Flow seconds at 720p a month. Nothing c
 First read `$HOME/.media-skills/shared/browser.md`: the rules, and the `drive` helper used here.
 
 - **Go ahead without asking up to about 100 credits or 60 Vids seconds;** above that ask.
-- **Draft at 360p, 3 to 5 s.** Make the final version once the draft is right.
+- **From words:** draft in Flow at 360p, 3 to 5 s, then the final version. **From a finished picture:** straight in Vids.
 
 ## Prompt
 
-Say: subject and one action, shot and one camera move, place, style, light, sound. English. End with "one continuous
+**The surest way to a good clip is a good first picture:** make it with the `images` skill, correct it until it is right, then
+animate it. The prompt then only says what moves. Patterns: `$HOME/.media-skills/skills/film/references/prompts.md`.
+
+From words alone say: subject and one action, shot and one camera move, place, style, light, sound. English. End with "one continuous
 shot, no cuts", or write out each shot: "Three shots with clean cuts. Shot 1, …".
 
 - One clear action with an end. Fit it to the seconds; people speak about 2.5 words a second.
@@ -64,8 +67,8 @@ await p.run(`return await flow.page("title of the ready tile")`) // the clip's o
 
 - **With pictures:** `B.files.drop` them on the page's `[main]`, wait until each is a `ready` tile, then before `prompt`:
   `flow.pictures({ start: "a.png", end: "b.png" })` for the first and last frame (one is enough), or
-  `flow.pictures({ refs: ["fox.png", "bike.png"] })` to put those things in a new scene ("the fox from the first picture").
-- **A character** is a person kept in the project, used by name: `refs: ["Boy 12", "bike.png"]`. Make it once: drop the sheet
+  `flow.pictures({ refs: ["fox.png", "kite.png"] })` to put those things in a new scene ("the fox from the first picture").
+- **A character** is a person kept in the project, used by name: `refs: ["Fox", "kite.png"]`. Make it once: drop the sheet
   into the project, then by hand "Characters" on the left, "Add from project", the sheet, "Edit name", "Done editing".
 - **Pictures:** `flow.set({ mode: "Image", aspect: "16:9", count: 1 })`, `pictures({ refs })`, `prompt`, `start(0)`. That only checks
   the price: then click it yourself, `p.click("Start generation")`. `link` works for them too (a JPEG).
@@ -98,8 +101,7 @@ await p.save(await p.run(`return await vids.save(0, "voice.wav")`)) // number fr
   For several clips in a row do these lines again for each: `set` with a tab takes the old picture out. Wait until `.media` has
   one more. Nothing new and no progress: read the panel. A refusal ("semble enfreindre nos conditions") costs nothing. Harmless
   scenes get it too, above all close-ups of a child: say it more plainly once, then take another shot.
-- **Many in a row** (41 worked, about 12 minutes for 20): save each before the next. The side panel may close itself: when
-  `.panel` is empty, `vids.open("clip")`. A tab takes 64 MB of uploads, about 22 pictures, then stops: open a new tab.
+- **Many in a row:** a tested loop is in `$HOME/.media-skills/skills/video/references/many-shots.md`.
 - **Longer:** `vids.extend()` takes the newest clip made in this visit; `prompt` what happens next, `set({ seconds: 3 })`
   without a tab, `start`. The new file holds both parts; only the added seconds count.
 

@@ -39,6 +39,9 @@ songs or asks back:
 
 - Say: style, instruments, mood, tempo, voice (or "no vocals"), length, how it ends, title. No artist names.
 - Own words: "Use these lyrics word for word:" with `[Verse]` and `[Chorus]` lines.
+- **For a film:** give the moments with times ("0:58 to 1:19 the percussion stops, slow and tender"): two of two pieces followed them
+  within some seconds. Ask for all pieces of one film in the same chat: a new chat does not know the earlier song, and "same
+  key" then gave another key.
 - **Length is only a hint** (30 s asked gave 49 s): cut and fade with ffmpeg. The title can change too: go by id.
 - **Change a song:** ask in the same chat, naming it: extend it, replace 0:20 to 0:30, another style, other words.
   If `state().choose` is not 0, it made two takes at no extra cost: `music.choose(0)` keeps both, then save either.

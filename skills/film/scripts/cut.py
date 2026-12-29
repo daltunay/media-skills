@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Joins AI clips into one scene without holes in the sound, then reports every cut that still jumps.
+"""Joins AI clips, or still pictures for a rough cut, into one scene without holes in the sound, then checks every cut.
 
 usage: cut.py CUT.json          paths in it are relative to that file
 {
@@ -11,8 +11,10 @@ usage: cut.py CUT.json          paths in it are relative to that file
 A shot's own noises start before its picture and end after it (0.4 s, when the clip has them), so no sound stops on a
 cut. "bed" is sound that runs under all shots and loops; "start", "end" and gains (dB) are optional. "at" may be
 negative: the music then starts inside the file. Several pieces: a list; "end" fades one out over its last 2 s.
+Another shape is cropped at the edges, never stretched. A picture is a shot too: {"file": "fox.png", "to": 3}. Beside the film comes NAME-cuts.jpg: the last picture before and
+the first after each cut, side by side.
 """
-import json, pathlib, re, subprocess, sys
+import json, pathlib, re, shutil, subprocess, sys, tempfile
 
 LAP, RATE = 0.4, 24
 
@@ -43,16 +45,20 @@ def main(plan_file):
         return inputs.count("-i") - 1, path
 
     for n, shot in enumerate(plan["shots"]):
-        i, path = add(shot["file"])
-        whole = length(path)
+        still = pathlib.Path(shot["file"]).suffix.lower() in (".png", ".jpg", ".jpeg", ".webp")
+        if still and "to" not in shot:
+            sys.exit(f"shot {n + 1}: a picture needs \"to\", its seconds")
+        i, path = add(shot["file"], *(["-loop", "1", "-framerate", RATE, "-t", shot["to"]] if still else []))
+        whole = shot["to"] if still else length(path)
         first, last = shot.get("from", 0), min(shot.get("to", whole), whole)
         first, last = round(first * RATE) / RATE, round(last * RATE) / RATE  # whole frames, or picture and sound drift apart
         if last <= first:
             sys.exit(f"shot {n + 1}: nothing between {first} and {last}")
-        pictures.append(f"[{i}:v]trim={first}:{last},setpts=PTS-STARTPTS,fps={RATE},scale={wide}:{high}:flags=lanczos,setsar=1,format=yuv420p[v{n}]")
+        pictures.append(f"[{i}:v]trim={first}:{last},setpts=PTS-STARTPTS,fps={RATE},scale={wide}:{high}:flags=lanczos:force_original_aspect_ratio=increase,crop={wide}:{high},setsar=1,format=yuv420p[v{n}]")
         early, late = min(LAP, first, now), min(LAP, whole - last)
         size = last - first + early + late
-        graph.append(f"[{i}:a]atrim={first - early}:{last + late},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,highpass=f=90,"
+        heard = "anullsrc=r=48000:cl=stereo," if still else f"[{i}:a]"
+        graph.append(f"{heard}atrim={first - early}:{last + late},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,highpass=f=90,"
                      f"volume={shot.get('gain', 0)}dB,afade=t=in:d={max(early, 0.05)},afade=t=out:st={size - max(late, 0.15)}:d={max(late, 0.15)},"
                      f"adelay={round((now - early) * 1000)}:all=1[a{n}]")
         sounds.append(f"[a{n}]")
@@ -90,8 +96,9 @@ def main(plan_file):
     run("ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join([*pictures, *graph]), "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "16",
         "-preset", "medium", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", out)
 
-    def colour(at):
-        raw = run("ffmpeg", "-v", "error", "-ss", max(at, 0), "-i", out, "-frames:v", "1", "-vf", "scale=1:1:flags=area,format=rgb24", "-f", "rawvideo", "-").stdout
+    def colour(at, name):  # also keeps a small picture for the sheet
+        raw = run("ffmpeg", "-v", "error", "-ss", max(at, 0), "-i", out, "-frames:v", "1", "-vf", "scale=1:1:flags=area,format=rgb24", "-f", "rawvideo", "-",
+                  "-frames:v", "1", "-vf", "scale=320:-2", small / f"{name:03}.png").stdout
         return tuple(raw[:3])
 
     def loud(at):
@@ -99,11 +106,17 @@ def main(plan_file):
         return float(re.search(r"mean_volume: (\S+)", text)[1])
 
     print(f"{out}  {length(out):.1f} s")
+    small = pathlib.Path(tempfile.mkdtemp())
     for n, at in enumerate(starts[1:], 2):
-        one, two, a, b = colour(at - 0.1), colour(at + 0.1), loud(at - 0.35), loud(at + 0.05)
+        one, two, a, b = colour(at - 0.1, 2 * n - 4), colour(at + 0.1, 2 * n - 3), loud(at - 0.35), loud(at + 0.05)
         jump = max(abs(x - y) for x, y in zip(one, two))
         notes = [f"colour jumps by {jump}: look"] * (jump > 30) + [f"sound jumps by {b - a:+.0f} dB: listen, or check that it is meant"] * (abs(b - a) > 6)
         print(f"cut to shot {n} at {at:.2f} s: colour {one} to {two}, sound {a:.0f} to {b:.0f} dB  {'; '.join(notes) or 'fine'}")
+    if starts[1:]:  # three cuts in a row
+        sheet = out.with_name(out.stem + "-cuts.jpg")
+        run("ffmpeg", "-v", "error", "-y", "-i", small / "%03d.png", "-vf", f"tile=6x{(len(starts) + 1) // 3}:padding=3", "-frames:v", "1", "-update", "1", sheet)
+        print(f"look at every cut: {sheet}")
+    shutil.rmtree(small)
 
 
 if len(sys.argv) != 2 or sys.argv[1] in ("-h", "--help"):
