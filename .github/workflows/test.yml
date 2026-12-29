@@ -16,30 +16,38 @@ jobs:
           enable-cache: false
       - run: uv run tests/test.py
 
-  # The README's own lines, in the Windows PowerShell every PC has, with the real programs but nobody signed in.
+  # Runs the README's own Windows lines, in the PowerShell every PC has: first the install, twice, then the optional programs.
   windows:
     runs-on: windows-latest
     defaults:
       run:
         shell: powershell
     steps:
-      - uses: astral-sh/setup-uv@v7
-        with:
-          enable-cache: false
-      - run: git clone -q --branch "${{ github.ref_name }}" "https://github.com/${{ github.repository }}.git" "$HOME/.media-skills"
-      - run: powershell -ExecutionPolicy ByPass -c "`$env:CODEX_NON_INTERACTIVE='1'; irm https://chatgpt.com/codex/install.ps1 | iex"
-        timeout-minutes: 5
-      - run: powershell -ExecutionPolicy ByPass -c "irm https://antigravity.google/cli/install.ps1 | iex"
-      - run: |
-          # what a new terminal would see
+      - uses: actions/checkout@v7
+      - name: Install
+        run: |
+          $text = Get-Content -Raw README.md
+          $lines = [regex]::Match($text, '(?s)```powershell\r?\n(.*?)```').Groups[1].Value.Replace("heads/main", "heads/${{ github.ref_name }}")
+          mkdir "$HOME\.claude\skills\music" | Out-Null
+          "someone else's" | Set-Content "$HOME\.claude\skills\music\SKILL.md"
+          Set-Content "$env:TEMP\install.ps1" $lines
+          foreach ($n in 1, 2) {
+            $said = (& "$env:TEMP\install.ps1") -join "; "
+            $said
+            if ($said -ne "images: ready; video: ready; music: name taken, left alone") { exit 1 }
+          }
+          Get-ChildItem -Recurse -Name "$HOME\.claude\skills"
+          if (-not (Test-Path "$HOME\.claude\skills\images\references\web.md") -or (Test-Path "$HOME\.claude\skills\images\images")) { exit 1 }
+      - name: Optional programs
+        timeout-minutes: 8
+        run: |
+          $text = Get-Content -Raw "$HOME\.media-skills\shared\programs.md"
+          Set-Content "$env:TEMP\programs.ps1" ([regex]::Match($text, '(?s)```powershell\r?\n(.*?)```').Groups[1].Value)
+          & "$env:TEMP\programs.ps1"
           $env:PATH += ";" + [Environment]::GetEnvironmentVariable("PATH", "User")
-          (Get-Command codex, agy).Source
-          uv run "$HOME/.media-skills/install.py" claude agents
-          if ($LASTEXITCODE -ne 0) { exit 1 }
-          Get-Content "$HOME/.agents/skills/images/SKILL.md" -TotalCount 3
+          (Get-Command uv, codex, agy).Source
           foreach ($maker in "gpt", "nano") {
             uv run -q "$HOME/.media-skills/skills/images/scripts/image.py" --with $maker "$HOME/kite.png" "flat icon of a red kite"
             if ($LASTEXITCODE -ne 3) { echo "$maker gave $LASTEXITCODE, not 3"; exit 1 }
           }
-          uv run -q "$HOME/.media-skills/shared/left.py"
           exit 0

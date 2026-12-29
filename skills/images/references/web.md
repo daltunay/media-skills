@@ -1,6 +1,8 @@
 # Pictures on the web page
 
-When `image.py` ended with exit 3, or the user wants the picture on the ChatGPT or Gemini site (a link to it there). The rules, and which browser: `$HOME/.media-skills/shared/browser.md`
+The way to make pictures when the program for it is not there or not signed in, or when the user wants the picture on the
+ChatGPT or Gemini site. If the page asks for a sign-in, ask the user to do it in that tab, then go on. No account for the
+one: use the other. The rules, and which browser: `$HOME/.media-skills/shared/browser.md`
 (its `drive` helper is not needed here).
 
 ## OpenCode

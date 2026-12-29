@@ -27,7 +27,7 @@ Full paths with `/`, on Windows too (`C:/…`), outside code blocks and tables.
 | Flow | `await flow.page("title of the tile")`: the clip's own page |
 | Flow Music | `.url` in `music.state().songs`: the song's own page |
 | Vids | `vids.state().page`: the video file it is in; a single clip or voice has no page |
-| ChatGPT or Gemini web page | `.page` from the picture script: the chat it is in |
+| ChatGPT or Gemini page | `.page` from the picture script: the chat it is in |
 | `image.py` (`codex` or `agy`) | None: it is made outside the site. Say "no online page" and never invent a link. If the user wants one, make the next picture on the web page |
 
 Flow, Vids, ChatGPT and Gemini links open for the user's own account; a song's page may open for anyone who has the link. Do not share or publish to make a link work for

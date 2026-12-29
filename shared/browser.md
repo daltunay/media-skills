@@ -8,6 +8,8 @@ click, paste or save. Checked live 2026-12-29 in OpenCode; the other apps' brows
 - **Which browser:** the app's built-in one (OpenCode `tools.browser`, Codex `@Browser`, Claude Code's browser pane,
   Antigravity's browser). A terminal app without one: the user's Chrome, if you have a tool that drives it.
 - **Signed out:** ask the user to sign in in that tab, then go on. Never type a password.
+- **Missing programs** (`uv`, `ffmpeg`, `ffprobe`): go on without them. Check a clip or song by playing it on its page and say
+  what you did not check. Offer one only when the job needs it, as in `$HOME/.media-skills/shared/programs.md`.
 - **Stop at a limit, "unusual activity" or a human check** and tell the user. Do not switch accounts.
 - **Say the cost first** when it spends credits. Each skill names the amount above which you ask.
 - **Read what is left before and after,** see "What is left".

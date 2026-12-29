@@ -11,7 +11,7 @@ import json, os, pathlib, subprocess, sys, tempfile
 from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-IMAGE, LEFT, INSTALL = ROOT / "skills/images/scripts/image.py", ROOT / "shared/left.py", ROOT / "install.py"
+IMAGE, LEFT = ROOT / "skills/images/scripts/image.py", ROOT / "shared/left.py"
 STAND_IN = r'''
 import json, pathlib, sys
 from PIL import Image
@@ -91,14 +91,9 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
     assert "ChatGPT plan, week: 37% left, resets" in told and "Gemini, week: 80% left, resets" in told and "Gemini, 5 hours: 100% left" in told, told
     print("what is left: fine")
 
-    skills = home / ".claude" / "skills"
-    (skills / "music").mkdir(parents=True)
-    (skills / "music" / "SKILL.md").write_text("someone else's")
-    assert "left alone" in go(INSTALL, "claude", code=1)
-    go(INSTALL, "claude", "agents", code=1)  # again: replaces ours, never theirs
-    assert (skills / "music" / "SKILL.md").read_text() == "someone else's"
-    assert "name: video" in (skills / "video" / "SKILL.md").read_text(encoding="utf-8")
-    assert (home / ".agents/skills/music/scripts/music.js").is_file()
-    go(INSTALL, "agents", "--remove")
-    assert not list((home / ".agents/skills").iterdir()) and (ROOT / "skills/music/SKILL.md").is_file()
-    print("install: fine")
+    for tool in tools.iterdir():
+        tool.unlink()
+    env["PATH"] = str(tools)
+    for maker in ("gpt", "nano"):  # no program at all: exit 3 sends the agent to the browser
+        assert "references/web.md" in go(IMAGE, "--with", maker, "d.png", "x", code=3)
+    print("no programs: fine")
