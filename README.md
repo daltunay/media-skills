@@ -31,8 +31,8 @@ Just say what you want: the agent picks the tool. To choose yourself, name it: "
 
 You can combine them: a picture of a character, then clips that start from it, then a voice and music.
 
-Limits are for the Google AI Pro plan in December 2026: 1,000 Flow credits and 10,000 Flow Music credits a month. Other
-plans differ. The agent asks before a big job.
+Limits are for the Google AI Pro plan in December 2026: 1,000 Flow credits a month plus 50 extra each day, and 10,000 Flow
+Music credits a month. Flow and Vids count apart, so a long film can use both. Other plans differ. The agent asks before a big job.
 
 **You always get** the result in the chat, a link to the file on your computer, and a link to its page on the site if it
 has one.

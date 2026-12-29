@@ -7,7 +7,7 @@ description: Make AI video clips, talking avatars and voice-overs on the user's 
 
 | Need | Use | Cost |
 | --- | --- | --- |
-| A clip from words, from a first or last picture, or with reference pictures | **Flow** | Credits: 1,000 a month and 50 a day. Omni: 1 a second at 360p, 3 at 720p, double past 10 s |
+| A clip from words, from a first or last picture, or with reference pictures | **Flow** | Credits: 1,000 a month, plus 50 extra each day. Omni: 1 a second at 360p, 3 at 720p, double past 10 s |
 | A person talking to camera | **Vids**, avatar | 25 a month |
 | A voice reading a text | **Vids**, voice | in the plan |
 | Music | the `music` skill; **Vids**, music, only when that is down | in the plan |
@@ -17,6 +17,10 @@ description: Make AI video clips, talking avatars and voice-overs on the user's 
 What the user names wins, also when the table says otherwise.
 
 (Limits are Google's published ones for AI Pro; the page shows what is left.)
+
+**A film of many clips:** the 50 a day are no ceiling, the 1,000 can all go in one day. Flow and Vids count apart, so add
+them up: 500 Vids seconds plus about 330 Flow seconds at 720p a month. Nothing carries over: Vids starts again on the
+1st, Flow on the date `flow.credits()` gives. Read both, then spend first what resets first.
 
 First read `$HOME/.media-skills/shared/browser.md`: the rules, and the `drive` helper used here.
 
