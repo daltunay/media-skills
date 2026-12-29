@@ -143,6 +143,9 @@ def main():
                 picture.save(args.out, want)
             opaque = opaque or want == "JPEG"
             print(f"{args.out.name} {picture.width}x{picture.height} {want}, fully opaque: {opaque}")
+            full = args.out.resolve()
+            shown = full.as_posix()
+            print(f"for the chat: ![{full.stem}]({f'<{shown}>' if ' ' in shown else shown}) and [{full.name}]({full.as_uri()})")
 
 
 main()

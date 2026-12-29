@@ -14,6 +14,8 @@ description: Make AI video clips, talking avatars and voice-overs on the user's 
 | Making a finished clip longer without a cut; or any clip when Flow credits are gone | **Vids**, clip, 720p | 500 seconds a month |
 | A still picture, also as a first frame | the `images` skill | |
 
+What the user names wins, also when the table says otherwise.
+
 (Limits are Google's published ones for AI Pro; the page shows what is left.)
 
 First read `$HOME/.media-skills/shared/browser.md`: the rules, and the `drive` helper used here.
@@ -48,6 +50,7 @@ await p.run(`return await flow.prompt("…")`)
 await p.run(`return await flow.start(4)`) // refuses above this many credits
 await p.run(`return flow.state()`)        // tiles: "23%", ready or failed; a clip takes 1 to 3 minutes and gets a new title
 await p.run(`return await flow.link("title of the ready tile")`) // then: curl -fsS -o clip.mp4 "<link>" (curl.exe on Windows)
+await p.run(`return await flow.page("title of the ready tile")`) // the clip's own page, a link for the user
 ```
 
 - **With pictures:** `B.files.drop` them on the page's `[main]`, wait until each is a `ready` tile, then before `prompt`:
@@ -84,6 +87,7 @@ await p.save(await p.run(`return await vids.save(0, "voice.wav")`)) // number fr
 
 ## Before showing it
 
+**Show it in the chat, with a link to the file and a link to its page:** `$HOME/.media-skills/shared/show.md`.
 End with the spending line: "Flow: 12 credits spent, 639 left, resets 23 Jan"; Vids in seconds.
 
 `ffprobe` the length and size, look at frames across the whole clip, listen to or transcribe any speech.

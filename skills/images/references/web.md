@@ -1,6 +1,6 @@
 # Pictures on the web page
 
-Only when `image.py` ended with exit 3. The rules, and which browser: `$HOME/.media-skills/shared/browser.md`
+When `image.py` ended with exit 3, or the user wants the picture on the ChatGPT or Gemini site (a link to it there). The rules, and which browser: `$HOME/.media-skills/shared/browser.md`
 (its `drive` helper is not needed here).
 
 ## OpenCode
@@ -32,7 +32,7 @@ async function collect(site, tabID) { // safe to repeat: it only saves
       for (let j = 0; j < 10; j++) {
         await pause(tabID, 2000)
         const file = (await B.files.list({ tabID })).files.find((f) => f.state === "completed" && f.mime.startsWith("image/") && !/^screenshot/.test(f.name))
-        if (file) return { tabID, name: file.name, bytes: file.bytes, path: file.bytes < 5e6 ? (await B.files.get({ tabID, fileID: file.id })).files[0].path : null }
+        if (file) return { tabID, page: (await B.tabs.list()).tabs.find((t) => t.id === tabID)?.url, name: file.name, bytes: file.bytes, path: file.bytes < 5e6 ? (await B.files.get({ tabID, fileID: file.id })).files[0].path : null }
       }
     const picture = await seen(tabID, open) // shows before the picture is finished, so a click may do nothing yet
     if (picture) await B.click({ tabID, ref: picture }).catch(() => {})

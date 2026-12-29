@@ -71,6 +71,8 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
 
     assert "a.png 30x20 PNG, fully opaque: False" in go(IMAGE, "a.png", "a red kite")
     assert "a red kite" in asked()["words"]
+    told = go(IMAGE, "shown.png", "x")  # ready to paste, also with the space in this home folder
+    assert f"![shown](<{(home / 'shown.png').as_posix()}>)" in told and f"[shown.png]({(home / 'shown.png').as_uri()})" in told, told
     assert "exists" in go(IMAGE, "a.png", "x", code=1)
     (home / "words.txt").write_text('a sign: "ÉTÉ"\nsecond line', encoding="utf-8")
     go(IMAGE, "--prompt-file", "words.txt", "new folder/b.jpg", "a.png")

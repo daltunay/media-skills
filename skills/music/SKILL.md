@@ -11,6 +11,8 @@ description: "Make songs, instrumentals, jingles and game or film music, restyle
 | Music when Flow Music is down or out of credits | Google Vids, `$HOME/.media-skills/skills/video/SKILL.md` |
 | A voice reading a text | Google Vids, same file |
 
+What the user names wins, also when the table says otherwise.
+
 About 5 credits a song (measured), out of 10,000 a month. Go ahead without asking up to about 20 songs.
 A music video costs far more, about 12.5 credits a second: use the `video` skill.
 
@@ -47,6 +49,7 @@ songs or asks back:
 
 ## Before showing it
 
+**Put the song in the chat, with a link to the file and a link to its page:** `$HOME/.media-skills/shared/show.md`.
 End with the spending line: "Flow Music: 5 credits spent, 10,495 left".
 
 `ffprobe` the length, check it is not silent (`ffmpeg -af volumedetect`), transcribe sung words if they matter. You

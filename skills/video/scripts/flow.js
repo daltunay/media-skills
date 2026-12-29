@@ -160,6 +160,21 @@
       await wait(4000);
       return { credits, before, now: window.flow.state() };
     },
+    // The clip's own page, a link for the user. Opens the clip, reads the address and goes back.
+    async page(title) {
+      const find = () => [...document.querySelectorAll("flow-grid-tile-container")].find((t) => t.getAttribute("aria-label") === title);
+      const tile = find();
+      if (!tile) throw new Error(`Flow: no tile titled "${title}" on screen`);
+      const open = tile.querySelector('img[alt="Generated video thumbnail"],video,img');
+      if (!open) throw new Error("Flow: this tile has nothing to open yet");
+      open.click();
+      for (let i = 0; i < 40 && !/\/edit\//.test(location.pathname); i++) await wait(250);
+      if (!/\/edit\//.test(location.pathname)) throw new Error("Flow: the clip did not open; give the project's address instead");
+      const url = location.origin + location.pathname;
+      history.back();
+      for (let i = 0; i < 40 && !find(); i++) await wait(250);
+      return url;
+    },
     // The signed address of a finished clip, for curl; it lasts some hours and needs no sign-in. Flow fetches the clip
     // before saving it, and Chrome drops that save after the first one, so take the address and not the saved file.
     // size: "Original" is free. An upscale may cost credits.

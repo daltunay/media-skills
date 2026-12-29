@@ -34,6 +34,8 @@ and when it resets. Run it before a batch of five or more, and at the end always
 
 **Every result:**
 
+- **Show it in the chat, with a link to the file and a link to its page when it has one:** `$HOME/.media-skills/shared/show.md`.
+  The script prints the first two ready to paste.
 - Look at it before showing or using it. The size is not exact: crop or resize after.
 - Transparency: ask for it, then check that the script says `fully opaque: False`, and look at the edges. If it
   fails, ask for one flat background colour and remove that.

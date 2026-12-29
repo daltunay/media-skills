@@ -35,7 +35,7 @@
     rows().map((row) => {
       const link = row.querySelector('a[href^="/song/"]');
       const [length, ...style] = (row.querySelector("[data-row-subtext]")?.innerText || "").split(" • ");
-      return { title: link?.innerText.trim() || "", id: link?.getAttribute("href").split("/").pop() || null, length, style: style.join(" • ") };
+      return { title: link?.innerText.trim() || "", id: link?.getAttribute("href").split("/").pop() || null, url: link?.href || null, length, style: style.join(" • ") };
     });
   // Runs `go`, which makes the page save a file, and returns that file instead of letting the page save it.
   const caught = async (go) => {

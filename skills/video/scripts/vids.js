@@ -48,6 +48,7 @@
 
   window.vids = {
     state: () => ({
+      page: location.origin + location.pathname, // the video file: a link for the user
       panel: text(side()).slice(0, 700),
       progress: text(side()).match(/\d+\s?%/)?.[0] || null,
       dialog: find("[role=dialog]").map((e) => text(e).slice(0, 300)),

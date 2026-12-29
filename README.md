@@ -64,7 +64,10 @@ opens the guide when your request fits. There is nothing to start.
    voices and music, the agent opens the Google page in its browser, fills it in and saves the result. You only sign in.
 3. **It checks the file:** it looks at pictures and frames of a clip, and checks length and sound. It can't hear music, so
    listen yourself.
-4. **It tells you the cost:** what it spent where that is shown, and what is left.
+4. **It shows you the result in the chat,** with a link to the file on your computer and a link to its page on Flow, Flow
+   Music, Vids, ChatGPT or Gemini. Pictures made through `codex` or `agy`, the usual way, have no online page: ask for
+   "on the ChatGPT page" or "on the Gemini page" if you want one.
+5. **It tells you the cost:** what it spent where that is shown, and what is left.
 
 It asks first above about 20 pictures, 100 Flow credits, 60 seconds of Vids clips or 20 songs. At a limit it stops and
 tells you, or offers the other tool.
@@ -132,8 +135,19 @@ zsh and PowerShell; do not use the old Windows Command Prompt.
    uv run -q "$HOME/.media-skills/skills/images/scripts/image.py" "$HOME/kite.png" "flat icon of a red kite on white"
    ```
 
-6. **Tell the user** what was installed, what is missing and what that rules out, that the skills appear in a new chat,
-   and the first point of "Good to know".
+   Show the picture in the chat, with a link to the file, as `$HOME/.media-skills/shared/show.md` says.
+
+6. **Explain to the user what they can do now.** Do not skip this or shorten it to "installed". In plain words:
+
+   - **Each tool, what it is for, and if it is ready:** one line each for GPT Image, Nano Banana, Google Flow, Google Vids
+     and Google Flow Music, from "When to use what". Ready, or what is still missing: a program, a sign-in, or an app
+     with a browser. Say "not checked" for a Google page you have not opened.
+   - **They don't have to choose, but they can:** you pick the tool that fits, and they can always name one, like "use
+     Nano Banana" or "make it with Vids".
+   - **What they get each time:** the picture, clip or sound in the chat, a link to the file on their computer, a link to
+     its page on the site where there is one, and what is left on the plan.
+   - **Two or three things to try,** that work with what is ready, in a new chat: that is where the skills appear.
+   - **The risk** in the first point of "Good to know".
 
 **Update:** steps 2 and 3 again. **Remove:** step 3 with `--remove` at the end, then delete the `.media-skills` folder.
 

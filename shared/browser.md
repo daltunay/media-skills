@@ -16,7 +16,8 @@ click, paste or save. Checked live 2026-12-29 in OpenCode; the other apps' brows
 - Several jobs at once are fine, each in its own tab and new project or chat. Leave the user's own alone.
 - Known controls first. When a script throws, read the page and do that one step by hand; if a control has moved for
   good, fix the script.
-- At the end: check the file, close your tabs, give the spending line.
+- At the end: check the file, show it with its links as in `$HOME/.media-skills/shared/show.md`, close your tabs, give the
+  spending line.
 
 ## What is left
 
