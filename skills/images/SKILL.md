@@ -22,6 +22,7 @@ uv run -q "$HOME/.media-skills/skills/images/scripts/image.py" [--with gpt|nano]
 | --- | --- |
 | `gpt`, the default: GPT Image, through `codex` or the ChatGPT page | New pictures, words in the picture, interface mock-ups, icons, transparent backgrounds |
 | `nano`: Nano Banana, through `agy` or the Gemini page | Changing one thing in a picture and keeping the rest, a second take in another style |
+| Nano Banana inside Flow: 0 credits, 2K, knows a film's characters | Many pictures for one film: the `video` skill |
 | SVG written by hand | Logos and simple icons; generate only to explore ideas |
 | The `video` skill | Anything that moves |
 | The `music` skill | Songs and music |

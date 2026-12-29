@@ -24,6 +24,7 @@ Just say what you want: the agent picks the tool. To choose yourself, name it: "
 | **A new picture,** icon or logo idea, words in a picture, a transparent background | "An app icon of a red kite, transparent background" | **GPT Image** (ChatGPT) | ChatGPT limit |
 | **To change a picture** and keep the rest, or try another style | "Make the kite blue, keep everything else" | **Nano Banana** (Gemini) | Google limit |
 | **A video clip** from words, or from your picture | "A 5 second clip of waves at sunset" | **Google Flow** | 1 to 3 credits a second |
+| **A short film,** several shots that belong together | "A one minute film about a fox who finds a kite" | All of these, directed by the `film` skill | The sum |
 | **A longer clip,** or one when Flow credits are gone | "Make this clip 5 seconds longer" | **Google Vids** | 500 seconds a month |
 | **A person talking** to the camera | "A presenter who says: welcome to my shop" | **Google Vids** | 25 a month |
 | **A text read out loud** | "Read this in a calm voice" | **Google Vids** | Included |
@@ -57,7 +58,7 @@ The user may not be a developer: run every step yourself, use plain words, and n
    new="$HOME/.media-skills"
    mkdir -p "$new" "$dir"
    curl -fsSL https://github.com/daltunay/media-skills/archive/refs/heads/main.tar.gz | tar -xz --strip-components=1 -C "$new"
-   for s in images video music; do
+   for s in images video film music; do
      if [ -e "$dir/$s" ] && ! grep -q media-skills "$dir/$s/SKILL.md"; then echo "$s: name taken, left alone"
      else rm -rf "$dir/$s" && cp -R "$new/skills/$s" "$dir/$s" && echo "$s: ready"; fi
    done
@@ -71,7 +72,7 @@ The user may not be a developer: run every step yourself, use plain words, and n
    mkdir -Force $new, $dir | Out-Null
    curl.exe -fsSL https://github.com/daltunay/media-skills/archive/refs/heads/main.tar.gz -o "$new\new.tar.gz"
    & "$env:SystemRoot\System32\tar.exe" -xzf "$new\new.tar.gz" --strip-components=1 -C $new
-   foreach ($s in "images", "video", "music") {
+   foreach ($s in "images", "video", "film", "music") {
      $to = "$dir\$s"
      if ((Test-Path $to) -and -not (Select-String -Quiet "media-skills" "$to\SKILL.md")) { "${s}: name taken, left alone" }
      else { if (Test-Path $to) { Remove-Item -Recurse -Force $to }; Copy-Item -Recurse "$new\skills\$s" $to; "${s}: ready" }

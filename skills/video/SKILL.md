@@ -13,8 +13,10 @@ description: Make AI video clips, talking avatars and voice-overs on the user's 
 | Music | the `music` skill; **Vids**, music, only when that is down | in the plan |
 | Making a finished clip longer without a cut; or any clip when Flow credits are gone | **Vids**, clip, 720p | 500 seconds a month |
 | A still picture, also as a first frame | the `images` skill | |
+| Many pictures with this project's characters | **Flow**, Nano Banana 3, 2K | 0 credits |
 
-What the user names wins, also when the table says otherwise.
+What the user names wins, also when the table says otherwise. Several shots that belong together: first read
+`$HOME/.media-skills/skills/film/SKILL.md`.
 
 (Limits are Google's published ones for AI Pro; the page shows what is left.)
 
@@ -29,10 +31,12 @@ First read `$HOME/.media-skills/shared/browser.md`: the rules, and the `drive` h
 
 ## Prompt
 
-Say: subject and one action, shot and one camera move, place, style, light, sound. English, one continuous shot.
+Say: subject and one action, shot and one camera move, place, style, light, sound. English. End with "one continuous
+shot, no cuts", or write out each shot: "Three shots with clean cuts. Shot 1, …".
 
 - One clear action with an end. Fit it to the seconds; people speak about 2.5 words a second.
-- Repeat the full description of a person or product in every clip: nothing is remembered between clips.
+- Repeat the full description of a person or product in every clip: nothing is remembered between clips. A character
+  (below) helps, it does not replace that.
 - Spoken words go in quotes with who says them. Otherwise write "no speech".
 - Do not name what must not appear: naming it brings it in. Models break on small flying parts, objects changing
   hands, vehicles turning and readable text: add text in the edit.
@@ -60,6 +64,10 @@ await p.run(`return await flow.page("title of the ready tile")`) // the clip's o
 - **With pictures:** `B.files.drop` them on the page's `[main]`, wait until each is a `ready` tile, then before `prompt`:
   `flow.pictures({ start: "a.png", end: "b.png" })` for the first and last frame (one is enough), or
   `flow.pictures({ refs: ["fox.png", "bike.png"] })` to put those things in a new scene ("the fox from the first picture").
+- **A character** is a person kept in the project, used by name: `refs: ["Boy 12", "bike.png"]`. Make it once: drop the sheet
+  into the project, then by hand "Characters" on the left, "Add from project", the sheet, "Edit name", "Done editing".
+- **Pictures:** `flow.set({ mode: "Image", aspect: "16:9", count: 1 })`, `pictures({ refs })`, `prompt`, `start(0)`. That only checks
+  the price: then click it yourself, `p.click("Start generation")`. `link` works for them too (a JPEG).
 - Clips are 16:9 or 9:16 only. Another shape: pad the picture first, crop the clip after.
 - The next job can start while the first still runs: change settings and prompt, `start` again.
 

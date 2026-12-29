@@ -42,11 +42,13 @@
       const video = !!t.querySelector("flow-video-tile");
       const percent = t.innerText.match(/\d+%/)?.[0];
       const failed = t.querySelector("flow-error-tile");
-      // For its first seconds a new video tile shows neither a percentage nor a thumbnail: that is not finished.
-      const ready = !failed && !percent && (!video || !!t.querySelector('img[alt="Generated video thumbnail"],video'));
+      // For its first seconds a new tile shows no percentage: a video then has no thumbnail, a picture no menu.
+      const image = !!t.querySelector("flow-image-tile");
+      const made = video ? 'img[alt="Generated video thumbnail"],video' : image ? 'button[aria-label="More options"]' : "*";
+      const ready = !failed && !percent && !!t.querySelector(made);
       return {
         title: t.getAttribute("aria-label") || "",
-        kind: video ? "video" : t.querySelector("flow-image-tile") ? "image" : "other",
+        kind: video ? "video" : image ? "image" : "other",
         state: failed ? "failed" : ready ? "ready" : percent || "starting",
         ...(failed && { reason: failed.innerText.replace(/\s+/g, " ").trim() }),
       };
@@ -115,10 +117,12 @@
       await settings(false);
       return { credits, chosen, text: now };
     },
-    // Uses pictures already in the project, by file name: { start, end } or { refs: [...] }. Empties the prompt box
-    // first, so call it before prompt(). Returns how many are attached.
+    // Uses what is already in the project, by name: { start, end } or { refs: [...] }; a ref is a picture's file name or
+    // a character's name. In Image mode only refs. Empties the prompt box first, so call it before prompt(). Returns
+    // how many are attached.
     async pictures({ start, end, refs }) {
-      await window.flow.set({ from: refs ? "Ingredients" : "Frames" });
+      if (/^Video/.test(all("button", /^Settings trigger/)[0]?.innerText.trim() || "")) await window.flow.set({ from: refs ? "Ingredients" : "Frames" });
+      else if (!refs) throw new Error("Flow: a first or last frame needs Video mode: set({ mode: \"Video\" }) first");
       const clear = all("button", /^Clear prompt$/)[0];
       if (clear) {
         clear.click();
@@ -148,6 +152,8 @@
       return got.length;
     },
     // Reads the price again and starts only when it is known and at most `max`. Never repeat it to fix a lost file.
+    // Pictures: Flow ignores a click made by a script, so this only checks the price and gives { click }: click that
+    // button yourself.
     async start(max) {
       await settings(true);
       const credits = quote();
@@ -156,6 +162,7 @@
       const before = tiles().map((t) => t.title);
       const go = await need("button", /^Start generation/);
       if (go.disabled) throw new Error("Flow: Start generation is disabled");
+      if (!/^Video/.test(all("button", /^Settings trigger/)[0].innerText.trim())) return { credits, before, click: "Start generation" };
       go.click();
       await wait(4000);
       return { credits, before, now: window.flow.state() };
@@ -175,7 +182,7 @@
       for (let i = 0; i < 40 && !find(); i++) await wait(250);
       return url;
     },
-    // The signed address of a finished clip, for curl; it lasts some hours and needs no sign-in. Flow fetches the clip
+    // The signed address of a finished clip or picture made here, for curl; it lasts some hours and needs no sign-in. Flow fetches the clip
     // before saving it, and Chrome drops that save after the first one, so take the address and not the saved file.
     // size: "Original" is free. An upscale may cost credits.
     async link(title, size = "Original") {
@@ -184,7 +191,7 @@
       tile.scrollIntoView({ block: "center" });
       const more = tile.querySelector('button[aria-label="More options"]'); // hidden until hover, still clickable
       if (!more) throw new Error("Flow: this tile has no More options button");
-      const files = () => performance.getEntriesByType("resource").map((e) => e.name).filter((u) => /flow-content\.google\/video\//.test(u));
+      const files = () => performance.getEntriesByType("resource").map((e) => e.name).filter((u) => /flow-content\.google\/(video|image)\//.test(u));
       const before = files().length;
       more.click();
       await wait(700);

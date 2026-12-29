@@ -64,8 +64,9 @@
     }),
     async credits() {
       await escape();
-      if (!all(/^Settings$/).length) await press(/^Open navigation menu$/);
-      await press(/^Settings$/);
+      const settings = /^Settings( menu)?$/; // "Settings menu" sits in the sidebar of a wide page, "Settings" in the menu of a narrow one
+      if (!all(settings).length) await press(/^Open navigation menu$/);
+      await press(settings);
       const left = Number(label(await need(/^[\d,]+ credits$/)).replace(/\D/g, ""));
       await escape();
       return left;

@@ -6,12 +6,13 @@
 
 usage: uv run tests/test.py
 """
-import json, os, pathlib, subprocess, sys, tempfile
+import json, os, pathlib, shutil, subprocess, sys, tempfile
 
 from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 IMAGE, LEFT = ROOT / "skills/images/scripts/image.py", ROOT / "shared/left.py"
+CUT = ROOT / "skills/film/scripts/cut.py"
 STAND_IN = r'''
 import json, pathlib, sys
 from PIL import Image
@@ -90,6 +91,19 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
     told = go(LEFT)
     assert "ChatGPT plan, week: 37% left, resets" in told and "Gemini, week: 80% left, resets" in told and "Gemini, 5 hours: 100% left" in told, told
     print("what is left: fine")
+
+    if shutil.which("ffmpeg"):  # two clips of another length and loudness, a bed shorter than the scene, music with a dip
+        def make(*args): subprocess.run(["ffmpeg", "-v", "error", *args], cwd=home, check=True)
+        for name, colour, volume in (("one.mp4", "red", 0.02), ("two.mp4", "blue", 0.5)):
+            make("-f", "lavfi", "-i", f"color={colour}:s=320x180:r=24:d=3", "-f", "lavfi", "-i", f"sine=440:d=3,volume={volume}", "-shortest", name)
+        make("-f", "lavfi", "-i", "anoisesrc=d=1", "bed.wav")
+        make("-f", "lavfi", "-i", "sine=220:d=6", "song.wav")
+        plan = {"out": "scene.mp4", "size": [320, 180], "fade_out": 0.5, "shots": [{"file": "one.mp4", "from": 0.5, "to": 2.5}, {"file": "two.mp4"}],
+                "bed": [{"file": "bed.wav"}], "music": {"file": "song.wav", "at": -0.5, "gain": -6, "dips": [[1, 2, -10]]}}
+        (home / "cut.json").write_text(json.dumps(plan))
+        told = go(CUT, "cut.json")
+        assert "scene.mp4  5.0 s" in told and "cut to shot 2 at 2.00 s" in told and "colour jumps" in told, told
+        print("joining shots: fine")
 
     for tool in tools.iterdir():
         tool.unlink()
