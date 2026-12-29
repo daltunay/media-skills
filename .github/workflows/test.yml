@@ -10,8 +10,8 @@ jobs:
         os: [windows-latest, macos-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
         with:
           enable-cache: false
       - run: uv run tests/test.py
@@ -23,14 +23,17 @@ jobs:
       run:
         shell: powershell
     steps:
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v7
         with:
           enable-cache: false
       - run: git clone -q --branch "${{ github.ref_name }}" "https://github.com/${{ github.repository }}.git" "$HOME/.media-skills"
-      - run: npm install -g @openai/codex
-      - run: irm https://antigravity.google/cli/install.ps1 | iex
+      - run: powershell -ExecutionPolicy ByPass -c "`$env:CODEX_NON_INTERACTIVE='1'; irm https://chatgpt.com/codex/install.ps1 | iex"
+        timeout-minutes: 5
+      - run: powershell -ExecutionPolicy ByPass -c "irm https://antigravity.google/cli/install.ps1 | iex"
       - run: |
-          $env:PATH += ";$env:LOCALAPPDATA\agy\bin"
+          # what a new terminal would see
+          $env:PATH += ";" + [Environment]::GetEnvironmentVariable("PATH", "User")
+          (Get-Command codex, agy).Source
           uv run "$HOME/.media-skills/install.py" claude agents
           if ($LASTEXITCODE -ne 0) { exit 1 }
           Get-Content "$HOME/.agents/skills/images/SKILL.md" -TotalCount 3

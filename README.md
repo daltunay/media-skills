@@ -74,10 +74,16 @@ zsh and PowerShell; do not use the old Windows Command Prompt.
 
    | Program | For | Mac | Windows |
    | --- | --- | --- | --- |
-   | `codex` | GPT Image | `brew install --cask codex` | `npm install -g @openai/codex` |
-   | `agy` | Nano Banana | <https://antigravity.google/docs/cli/install> | `irm https://antigravity.google/cli/install.ps1 \| iex` |
+   | `codex` | GPT Image | `brew install --cask codex` | first line below |
+   | `agy` | Nano Banana | <https://antigravity.google/docs/cli/install> | second line below |
    | `ffmpeg` | Checking and cutting clips and music | `brew install ffmpeg` | `winget install Gyan.FFmpeg` |
 
+   ```powershell
+   powershell -ExecutionPolicy ByPass -c "`$env:CODEX_NON_INTERACTIVE='1'; irm https://chatgpt.com/codex/install.ps1 | iex"
+   powershell -ExecutionPolicy ByPass -c "irm https://antigravity.google/cli/install.ps1 | iex"
+   ```
+
+   Open a new terminal afterwards, so they are found; if they are not, restart the agent's app too.
    Signing in is the user's step: they run `codex login`, or `agy`, once. Never ask for a password.
 
 5. **Try it, with the user's yes** (it uses one picture of their plan; with only `agy`, add `--with nano` after `image.py"`):
