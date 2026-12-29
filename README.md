@@ -27,7 +27,47 @@ Then start a new chat and ask for what you want:
 | `video` | Clips, talking avatars, voice-overs | Google Flow, Google Vids | Google AI plan |
 | `music` | Songs, instrumentals, separate tracks | Google Flow Music | Google AI plan |
 
-The agent asks before a big job, and ends each one with what it spent and what is left, where the service shows it.
+## When to use what
+
+You don't have to choose: say what you want and the agent picks. If you name a tool ("use Nano Banana"), it uses that.
+
+| You want | It uses | What it takes from your plan |
+| --- | --- | --- |
+| A new picture, an icon, words in a picture, a transparent background | GPT Image | ChatGPT plan limit |
+| To change one thing in a picture and keep the rest, or a second take in another style | Nano Banana | Google plan limit |
+| A clip from words, from a first or last picture, or with your own character or product in it | Google Flow | Credits: 1 a second for a draft (360p), 3 at 720p, double past 10 seconds |
+| To make a finished clip longer without a cut, or a clip when Flow credits are gone | Google Vids | 500 seconds a month |
+| A person talking to the camera | Google Vids | 25 a month |
+| A text read out loud | Google Vids | Included |
+| A song, background music or a jingle; a new version of one; drums, bass and vocals as separate files | Google Flow Music | About 5 credits a song, of 10,000 a month |
+
+The Google numbers are for Google AI Pro in December 2026, and other plans differ. Flow gives 1,000 credits a month and
+50 a day. The pages show what you have.
+
+The skills also work together. For a short film, ask for a picture of the character first, then clips that start from
+it, then a voice-over and music. The agent can join them with `ffmpeg`.
+
+**Better results:**
+
+- **Pictures:** to edit one, say what changes and what must stay.
+- **Clips:** one action and one camera move per clip. Describe the person or product again each time, as nothing is
+  remembered between clips. Start with a cheap draft of 3 to 5 seconds.
+- **Music:** give style, instruments, mood, tempo, and a voice or "no vocals". The length is only a hint, so expect to cut.
+
+## How it works
+
+A skill is a folder with a guide, `SKILL.md`, and small scripts. Your agent sees each skill's short description, and
+opens the guide when your request fits. There is nothing to start.
+
+1. **It picks the tool** from the table above and writes the full prompt.
+2. **It makes the file.** For pictures, a script asks the `codex` or `agy` program, in 30 to 120 seconds. For clips,
+   voices and music, the agent opens the Google page in its browser, fills it in and saves the result. You only sign in.
+3. **It checks the file:** it looks at pictures and frames of a clip, and checks length and sound. It can't hear music, so
+   listen yourself.
+4. **It tells you the cost:** what it spent where that is shown, and what is left.
+
+It asks first above about 20 pictures, 100 Flow credits, 60 seconds of Vids clips or 20 songs. At a limit it stops and
+tells you, or offers the other tool.
 
 ## Good to know
 
