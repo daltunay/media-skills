@@ -85,13 +85,14 @@ The user may not be a developer: run every step yourself, use plain words, and n
 
    - Windows: `winget install -e --id Gyan.FFmpeg --accept-source-agreements --accept-package-agreements`
    - Mac with Homebrew, or Linux: `brew install ffmpeg`, or the system's own package manager
-   - Mac without Homebrew (on an Intel Mac, get the two files from <https://evermeet.cx/ffmpeg/>):
+   - Mac without Homebrew:
 
      ```sh
      bin="$HOME/.media-skills/bin"
      mkdir -p "$bin"
+     [ "$(uname -m)" = arm64 ] && cpu=arm64 || cpu=amd64
      for p in ffmpeg ffprobe; do
-       curl -fsSL "https://ffmpeg.martin-riedl.de/redirect/latest/macos/arm64/release/$p.zip" -o "$bin/$p.zip" && unzip -oq "$bin/$p.zip" -d "$bin" && rm "$bin/$p.zip"
+       curl -fsSL "https://ffmpeg.martin-riedl.de/redirect/latest/macos/$cpu/release/$p.zip" -o "$bin/$p.zip" && unzip -oq "$bin/$p.zip" -d "$bin" && rm "$bin/$p.zip"
      done
      ```
 
