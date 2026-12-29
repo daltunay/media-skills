@@ -38,6 +38,14 @@ jobs:
           }
           Get-ChildItem -Recurse -Name "$HOME\.claude\skills"
           if (-not (Test-Path "$HOME\.claude\skills\images\references\web.md") -or (Test-Path "$HOME\.claude\skills\images\images")) { exit 1 }
+      - name: ffmpeg
+        timeout-minutes: 8
+        run: |
+          Invoke-Expression ([regex]::Match((Get-Content -Raw README.md), '`(winget install [^`]*)`').Groups[1].Value)
+          $env:PATH = [Environment]::GetEnvironmentVariable("PATH", "Machine") + ";" + [Environment]::GetEnvironmentVariable("PATH", "User")
+          (Get-Command ffmpeg, ffprobe).Source
+          ffprobe -version | Select-Object -First 1
+          exit $LASTEXITCODE
       - name: Optional programs
         timeout-minutes: 8
         run: |

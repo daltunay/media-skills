@@ -1,7 +1,7 @@
 # media-skills
 
 Ask your AI agent for pictures, videos, voices and music. It makes them with the ChatGPT and Google accounts you already
-have, in its own browser. No coding, and nothing else to install.
+have, in its own browser. No coding needed.
 
 ## Install
 
@@ -47,8 +47,8 @@ has one.
 
 The user may not be a developer: run every step yourself, use plain words, and never ask them to type a command.
 
-1. **Install.** `dir` is `.claude/skills` for Claude Code, `.agents/skills` for Codex, OpenCode and Antigravity. No other
-   program is needed: do not install or suggest any here. To update, run it again.
+1. **Install.** `dir` is `.claude/skills` for Claude Code, `.agents/skills` for Codex, OpenCode and Antigravity. To
+   update, run it again.
 
    Mac or Linux:
 
@@ -80,12 +80,30 @@ The user may not be a developer: run every step yourself, use plain words, and n
 
    If a name is taken, that is another skill: ask the user before replacing it.
 
-2. **Explain what they can do now,** short and in plain words:
+2. **Install `ffmpeg`** if `ffmpeg -version` does not work. It is free, and checks, cuts and joins clips and music. Say in
+   one line that you are adding it. If it fails, go on: the rest works.
+
+   - Windows: `winget install -e --id Gyan.FFmpeg --accept-source-agreements --accept-package-agreements`
+   - Mac with Homebrew, or Linux: `brew install ffmpeg`, or the system's own package manager
+   - Mac without Homebrew (on an Intel Mac, get the two files from <https://evermeet.cx/ffmpeg/>):
+
+     ```sh
+     bin="$HOME/.media-skills/bin"
+     mkdir -p "$bin"
+     for p in ffmpeg ffprobe; do
+       curl -fsSL "https://ffmpeg.martin-riedl.de/redirect/latest/macos/arm64/release/$p.zip" -o "$bin/$p.zip" && unzip -oq "$bin/$p.zip" -d "$bin" && rm "$bin/$p.zip"
+     done
+     ```
+
+   Install nothing else here: not `codex`, `agy`, `git` or `uv`.
+
+3. **Explain what they can do now,** short and in plain words:
    - each of the five tools and what it is for, from the table above
    - you pick the tool, and they can always ask for a specific one
    - what they always get, and the risk in "Good to know"
+   - on Windows, if you added `ffmpeg`: restart this app once
    - two or three things to try in a new chat, where the skills appear; the first time, they sign in to the site
-3. **Last, one optional offer:** if `codex` or `agy` is not there and signed in, say that pictures can also be made without
+4. **Last, one optional offer:** if `codex` or `agy` is not there and signed in, say that pictures can also be made without
    opening a browser, with a small extra program, and that you can set it up. Everything works without it.
    Only after a yes: `$HOME/.media-skills/shared/programs.md`.
 
