@@ -16,7 +16,7 @@ description: Make AI video clips, talking avatars and voice-overs on the user's 
 
 (Limits are Google's published ones for AI Pro; the page shows what is left.)
 
-First read `~/.media-skills/shared/browser.md`: the rules, and the `drive` helper used here.
+First read `$HOME/.media-skills/shared/browser.md`: the rules, and the `drive` helper used here.
 
 - **Go ahead without asking up to about 100 credits or 60 Vids seconds;** above that ask.
 - **Draft at 360p, 3 to 5 s.** Make the final version once the draft is right.
@@ -47,7 +47,7 @@ await p.run(`return await flow.set({ mode: "Video", from: "Ingredients", model: 
 await p.run(`return await flow.prompt("…")`)
 await p.run(`return await flow.start(4)`) // refuses above this many credits
 await p.run(`return flow.state()`)        // tiles: "23%", ready or failed; a clip takes 1 to 3 minutes and gets a new title
-await p.run(`return await flow.link("title of the ready tile")`) // then: curl -fsS -o clip.mp4 "<link>"
+await p.run(`return await flow.link("title of the ready tile")`) // then: curl -fsS -o clip.mp4 "<link>" (curl.exe on Windows)
 ```
 
 - **With pictures:** `B.files.drop` them on the page's `[main]`, wait until each is a `ready` tile, then before `prompt`:
@@ -71,7 +71,7 @@ await p.run(`return vids.state()`)                 // .progress, then a new entr
 await p.save(await p.run(`return await vids.save(0, "voice.wav")`)) // number from .media
 ```
 
-- **Avatar and voice:** first `p.click("Scripts", "form")` and `B.press({ tabID, key: "Meta+A" })`, then `vids.prompt`. The
+- **Avatar and voice:** first `p.click("Scripts", "form")` and `B.press({ tabID, key: "Meta+A" })` (`Control+A` on Windows), then `vids.prompt`. The
   voice starts as one in the account's language: `vids.voice("Bristol")` picks another by its name or by its language and region as the
   page writes them ("Anglais").
 - **Avatar:** `start` once makes the preview, a second time makes the video (1 to 2 minutes).

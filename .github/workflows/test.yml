@@ -1,0 +1,42 @@
+name: test
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: false
+      - run: uv run tests/test.py
+
+  # The README's own lines, in the Windows PowerShell every PC has, with the real programs but nobody signed in.
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: false
+      - run: git clone -q --branch "${{ github.ref_name }}" "https://github.com/${{ github.repository }}.git" "$HOME/.media-skills"
+      - run: npm install -g @openai/codex
+      - run: irm https://antigravity.google/cli/install.ps1 | iex
+      - run: |
+          $env:PATH += ";$env:LOCALAPPDATA\agy\bin"
+          uv run "$HOME/.media-skills/install.py" claude agents
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Get-Content "$HOME/.agents/skills/images/SKILL.md" -TotalCount 3
+          foreach ($maker in "gpt", "nano") {
+            uv run -q "$HOME/.media-skills/skills/images/scripts/image.py" --with $maker "$HOME/kite.png" "flat icon of a red kite"
+            if ($LASTEXITCODE -ne 3) { echo "$maker gave $LASTEXITCODE, not 3"; exit 1 }
+          }
+          uv run -q "$HOME/.media-skills/shared/left.py"
+          exit 0

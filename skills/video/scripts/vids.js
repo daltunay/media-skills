@@ -132,7 +132,7 @@
       // The script editor is Google Docs' own: only a real click wakes it, then it takes text as a paste in a hidden frame.
       if (text(side()).includes(words.replace(/\s+/g, " ").trim())) return words.length;
       const inner = await need("script editor", () => document.querySelector(".docs-texteventtarget-iframe")?.contentDocument?.querySelector("[contenteditable=true]"));
-      if (document.activeElement?.contentDocument !== inner.ownerDocument) throw new Error('Vids: with the browser, click the form "Scripts" and press Meta+A, then call prompt again');
+      if (document.activeElement?.contentDocument !== inner.ownerDocument) throw new Error('Vids: with the browser, click the form "Scripts" and press Meta+A (Control+A on Windows), then call prompt again');
       const data = new DataTransfer();
       data.setData("text/plain", words);
       inner.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));

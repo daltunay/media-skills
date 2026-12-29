@@ -1,6 +1,6 @@
 # Pictures on the web page
 
-Only when `image.sh` ended with exit 3. The rules, and which browser: `~/.media-skills/shared/browser.md`
+Only when `image.py` ended with exit 3. The rules, and which browser: `$HOME/.media-skills/shared/browser.md`
 (its `drive` helper is not needed here).
 
 ## OpenCode
@@ -57,7 +57,7 @@ return await make("gpt", "what to draw", ["/full/path/reference.png"]) // "nano"
 If it fails after Send, run it again with `collect("gpt", "tab_…")` as the last line instead of `make`.
 
 Copy `path` to where the picture belongs, then close the tab. Over 5 MB there is no `path`: find the file by `name`
-under `~/Library/Application Support/co.anomaly.opencode/browser-profile-*/opencode-page-downloads/`.
+in the folder `opencode-page-downloads`, on a Mac under `~/Library/Application Support/co.anomaly.opencode/browser-profile-*/opencode-page-downloads/`.
 
 ## Another browser
 

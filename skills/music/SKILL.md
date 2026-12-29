@@ -8,13 +8,13 @@ description: "Make songs, instrumentals, jingles and game or film music, restyle
 | Need | Use |
 | --- | --- |
 | A song, an instrumental, a jingle, background music; a longer or restyled version; separate tracks (stems) | **Flow Music**, below |
-| Music when Flow Music is down or out of credits | Google Vids, `~/.media-skills/skills/video/SKILL.md` |
+| Music when Flow Music is down or out of credits | Google Vids, `$HOME/.media-skills/skills/video/SKILL.md` |
 | A voice reading a text | Google Vids, same file |
 
 About 5 credits a song (measured), out of 10,000 a month. Go ahead without asking up to about 20 songs.
 A music video costs far more, about 12.5 credits a second: use the `video` skill.
 
-First read `~/.media-skills/shared/browser.md`: the rules, and the `drive` helper used here.
+First read `$HOME/.media-skills/shared/browser.md`: the rules, and the `drive` helper used here.
 
 ## Make it
 

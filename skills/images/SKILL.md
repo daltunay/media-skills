@@ -6,7 +6,7 @@ description: Make or edit a real picture (icon, illustration, mock-up, photo) wi
 # Images
 
 ```
-scripts/image.sh [--with gpt|nano] OUT.png "what to draw" [reference.png ...]
+uv run -q "$HOME/.media-skills/skills/images/scripts/image.py" [--with gpt|nano] OUT.png "what to draw" [reference.png ...]
 ```
 
 | Use | For |
@@ -20,7 +20,9 @@ scripts/image.sh [--with gpt|nano] OUT.png "what to draw" [reference.png ...]
 What the user names wins. No API key, no bill: it uses the ChatGPT and Google plans, 30 to 120 seconds each.
 Several at once is fine: start each in the background with its own OUT. Ask before more than about twenty.
 
-**Say what is left:** `~/.media-skills/shared/left.sh gpt` (or `nano`) prints the percent left on the plan
+Long words, or words with quotes in them: save them to a file and give `--prompt-file FILE` in their place.
+
+**Say what is left:** `uv run -q "$HOME/.media-skills/shared/left.py" gpt` (or `nano`) prints the percent left on the plan
 and when it resets. Run it before a batch of five or more, and at the end always: "3 pictures; ChatGPT plan 80% left this week".
 
 **When it fails**, by exit code:

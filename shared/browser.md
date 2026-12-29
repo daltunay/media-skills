@@ -26,7 +26,7 @@ Read it before the first job and after the last one, then end your reply with on
 
 | Service | Read it with |
 | --- | --- |
-| ChatGPT plan (GPT Image), Google plan (Nano Banana) | `~/.media-skills/shared/left.sh`: percent left and reset. `left.sh gpt` for one |
+| ChatGPT plan (GPT Image), Google plan (Nano Banana) | `uv run -q "$HOME/.media-skills/shared/left.py"`: percent left and reset. Add `gpt` or `nano` for one |
 | Flow | `flow.credits()`: `.left` and `.resets` |
 | Flow Music | `music.credits()`: a number, no reset date |
 | Vids clips | `vids.set({ tab: "create" })`: `.left` in seconds |
@@ -41,7 +41,7 @@ A page script (`flow.js`, `vids.js`, `music.js`) knows one site's controls. In O
 then `const p = drive(tabID)` with the id from `B.tabs.open`:
 
 ```js
-const HOME = "/Users/you" // put the real home folder here: these tools do not know ~
+const HOME = "/Users/you" // put the real home folder here, on Windows like "C:/Users/you"
 const B = tools.browser, PAGE = `${HOME}/.media-skills/shared/page.js`
 const drive = (tabID) => {
   const wait = (delayMs) => B.wait({ tabID, delayMs }).catch(() => {}) // the page may move on meanwhile
@@ -74,11 +74,11 @@ const drive = (tabID) => {
       paths.push((await B.files.get({ tabID, fileID: file.id })).files[0].path)
     }
     await run(`document.getElementById("agent-save")?.remove(); return 1`)
-    return paths // join in this order: cat part1 part2 > out
+    return paths // join in this order: cat part1 part2 > out; on Windows: cmd /c "copy /b part1+part2 out"
   }
   return { run, wait, click, upload, load, save }
 }
 ```
 
-Always finish `save` with `cat`, also for one part: the parts carry a `.partN` name.
+Always finish `save` by joining, also for one part: the parts carry a `.partN` name.
 In another app, run the script files' text in the page with that browser's script tool, or click by the same names.

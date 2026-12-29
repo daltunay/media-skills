@@ -35,63 +35,61 @@ The agent asks before a big job, and ends each one with what it spent and what i
   as you. Google's terms may not allow automated use, and an account could be limited or suspended. That is your call
   and your risk.
 - **Video and music need an agent with its own browser,** like the desktop apps. `images` also works in a terminal.
-- **Tested on one Mac, in OpenCode, on Google AI Pro.** The page steps have not been tried in the other apps. Linux may
-  need small fixes; Windows is not supported.
+- **Mac, Windows and Linux.** Installing and the picture tool are tested on all three, on Windows and Linux without a
+  signed-in plan. Clips and music have only been made on a Mac, in OpenCode, on Google AI Pro.
 - **Websites change.** When a button moves, the agent is told to read the page and carry on by hand.
 
 ## For the agent
 
-Follow these steps in order. Ask before you install any program or replace anything.
+Follow these steps in order. Ask before you install any program or replace anything. The commands are the same in bash,
+zsh and PowerShell; do not use the old Windows Command Prompt.
 
-1. **Get the files.** The place matters: the guides use this path.
+1. **Have `git` and `uv`.** `uv` runs the small Python tools here and brings its own Python. If one is missing, install it
+   once the user agrees, then open a new terminal so it is found:
 
-   ```sh
-   git clone https://github.com/daltunay/media-skills.git ~/.media-skills
-   ```
-
-   If `~/.media-skills` is already there, run `git -C ~/.media-skills pull --ff-only` instead.
-
-2. **Link the three skills** into the folder the user's app reads. Claude Code: `~/.claude/skills`. Codex, OpenCode and
-   Antigravity: `~/.agents/skills`. Run it for both only if the user has Claude Code and also Codex or Antigravity;
-   OpenCode reads both folders, so one is enough.
-
-   ```sh
-   dir=~/.claude/skills   # or ~/.agents/skills
-   mkdir -p "$dir"
-   for s in images video music; do
-     if [ -e "$dir/$s" ] || [ -L "$dir/$s" ]; then echo "$s: already there, left alone"
-     else ln -s ~/.media-skills/skills/$s "$dir/$s" && echo "$s: linked"; fi
-   done
-   ```
-
-   If a name is taken by another skill, tell the user and let them choose.
-
-3. **Check the programs** and list the missing ones with what they are for. Install only what the user agrees to.
-
-   ```sh
-   for c in codex agy ffmpeg magick jq timeout codexbar; do command -v $c >/dev/null && echo "ok      $c" || echo "missing $c"; done
-   ```
-
-   | Program | For | On a Mac |
+   | | Mac | Windows |
    | --- | --- | --- |
-   | `codex`, signed in with ChatGPT | GPT Image | <https://developers.openai.com/codex> |
-   | `agy`, signed in with Google | Nano Banana | <https://antigravity.google> |
-   | `magick`, `jq`, `timeout` | Pictures | `brew install imagemagick jq coreutils` |
-   | `ffmpeg` | Checking and cutting clips and music | `brew install ffmpeg` |
-   | `codexbar` | Optional: how much of the ChatGPT and Google plans is left | <https://codexbar.app> |
+   | `git` | `xcode-select --install` | `winget install Git.Git` |
+   | `uv` | `brew install uv` | `winget install astral-sh.uv` |
 
-   One of `codex` and `agy` is enough to start. Signing in is the user's step: never ask for a password.
-
-4. **Try it, with the user's yes** (it uses one picture of their plan; with only `agy`, add `--with nano` first):
+2. **Get the files.** The place matters: the guides use this path.
 
    ```sh
-   ~/.media-skills/skills/images/scripts/image.sh ~/Desktop/kite.png "flat icon of a red kite on white"
+   git clone https://github.com/daltunay/media-skills.git "$HOME/.media-skills"
    ```
 
-5. **Tell the user** what was linked, what is missing and what that rules out, that the skills appear in a new chat,
+   If the folder is already there, run `git -C "$HOME/.media-skills" pull --ff-only` instead.
+
+3. **Put the skills where the user's app looks:** `claude` for Claude Code, `agents` for Codex, OpenCode and Antigravity.
+   Give both only if the user has Claude Code and also Codex or Antigravity; OpenCode reads both places.
+
+   ```sh
+   uv run "$HOME/.media-skills/install.py" claude
+   ```
+
+   It never replaces a skill that is not from here: if it says a name is taken, let the user choose. At the end it
+   lists the other programs.
+
+4. **Install the missing programs the user wants.** One of `codex` and `agy` is enough to start.
+
+   | Program | For | Mac | Windows |
+   | --- | --- | --- | --- |
+   | `codex` | GPT Image | `brew install --cask codex` | `npm install -g @openai/codex` |
+   | `agy` | Nano Banana | <https://antigravity.google/docs/cli/install> | `irm https://antigravity.google/cli/install.ps1 \| iex` |
+   | `ffmpeg` | Checking and cutting clips and music | `brew install ffmpeg` | `winget install Gyan.FFmpeg` |
+
+   Signing in is the user's step: they run `codex login`, or `agy`, once. Never ask for a password.
+
+5. **Try it, with the user's yes** (it uses one picture of their plan; with only `agy`, add `--with nano` after `image.py"`):
+
+   ```sh
+   uv run -q "$HOME/.media-skills/skills/images/scripts/image.py" "$HOME/kite.png" "flat icon of a red kite on white"
+   ```
+
+6. **Tell the user** what was installed, what is missing and what that rules out, that the skills appear in a new chat,
    and the first point of "Good to know".
 
-**Update:** `git -C ~/.media-skills pull --ff-only`. **Remove:** delete the three links, then `~/.media-skills`.
+**Update:** steps 2 and 3 again. **Remove:** step 3 with `--remove` at the end, then delete the `.media-skills` folder.
 
 ## Thanks
 
