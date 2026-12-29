@@ -1,0 +1,40 @@
+---
+name: images
+description: Make or edit a real picture (icon, illustration, mock-up, photo) with GPT Image or Nano Banana, on the user's plans. Not for charts or code drawings.
+---
+
+# Images
+
+```
+scripts/image.sh [--with gpt|nano] OUT.png "what to draw" [reference.png ...]
+```
+
+| Use | For |
+| --- | --- |
+| `gpt`, the default: GPT Image through `codex` | New pictures, words in the picture, interface mock-ups, icons, transparent backgrounds |
+| `nano`: Nano Banana through `agy` | Changing one thing in a picture and keeping the rest, a second take in another style |
+| SVG written by hand | Logos and simple icons; generate only to explore ideas |
+| The `video` skill | Anything that moves |
+| The `music` skill | Songs and music |
+
+What the user names wins. No API key, no bill: it uses the ChatGPT and Google plans, 30 to 120 seconds each.
+Several at once is fine: start each in the background with its own OUT. Ask before more than about twenty.
+
+**Say what is left:** `~/.media-skills/shared/left.sh gpt` (or `nano`) prints the percent left on the plan
+and when it resets. Run it before a batch of five or more, and at the end always: "3 pictures; ChatGPT plan 80% left this week".
+
+**When it fails**, by exit code:
+
+- `3`, the command is missing or signed out: make the picture on the web page, `references/web.md`. Say so at the end.
+- `4`, usage limit or no capacity: try the other maker if it suits, and say which one drew it. The web page shares
+  the plan, so it is no way round a limit.
+- `1`: read the message. A refusal needs another prompt, not another try.
+
+**Every result:**
+
+- Look at it before showing or using it. The size is not exact: crop or resize after.
+- Transparency: ask for it, then check that the script says `fully opaque: False`, and look at the edges. If it
+  fails, ask for one flat background colour and remove that.
+- To edit, pass the picture as a reference; say what changes and what must stay.
+
+OpenCode's own `generate_image` lists only paid services: do not use it.
